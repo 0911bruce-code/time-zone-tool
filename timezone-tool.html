@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>World Clock</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Mono:wght@400;500&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #191919;
+  --surface: #242424;
+  --surface2: #2e2e2e;
+  --border: #383838;
+  --accent: #4a9e72;
+  --text: #e8e8e8;
+  --sub: #999;
+  --muted: #555;
+  --home-bg: #1f2e28;
+  --home-text: #d4f0e0;
+  --home-sub: #6aaa88;
+  --home-time: #a8dfc0;
+  --delete-bg: #8b2020;
+  --preview-accent: #c9913a;
+  --shadow-sm: 0 1px 4px rgba(0,0,0,0.3);
+  --shadow: 0 2px 12px rgba(0,0,0,0.4);
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  font-family: 'Noto Sans TC', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ── 橫式主佈局 ── */
+.layout {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+  max-width: 1100px;
+  margin: 0 auto;
+  gap: 0;
+}
+
+/* 左欄 */
+.left-col {
+  grid-row: 1 / 3;
+  padding: 28px 20px 28px 24px;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+/* 右欄 header */
+.right-header {
+  padding: 28px 24px 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 16px;
+}
+
+/* 右欄內容 */
+.right-col {
+  padding: 16px 24px 32px;
+  overflow-y: auto;
+}
+
+/* ── Header ── */
+.app-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.2rem;
+  font-weight: 400;
+  color: var(--text);
+}
+.app-sub {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+
+/* ── Home Card ── */
+.home-card {
+  background: var(--home-bg);
+  border-radius: 14px;
+  padding: 18px 18px 16px;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(74,158,114,0.2);
+}
+.home-card:active { opacity: 0.85; }
+.home-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  color: var(--home-sub);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.home-city-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+.home-city {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--home-text);
+}
+.edit-hint {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.56rem;
+  color: var(--home-sub);
+  border: 1px solid rgba(106,170,136,0.4);
+  padding: 2px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.04em;
+}
+.home-tz {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--home-sub);
+  margin-bottom: 14px;
+}
+.home-time {
+  font-family: 'DM Mono', monospace;
+  font-size: 2.6rem;
+  font-weight: 500;
+  color: var(--home-time);
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+.home-date {
+  font-size: 0.68rem;
+  color: var(--home-sub);
+  margin-top: 6px;
+}
+
+/* ── 分隔線標題 ── */
+.col-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.58rem;
+  color: var(--muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ── 輸入區 ── */
+.input-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.input-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.tab-group {
+  display: flex;
+  background: #111;
+  border-radius: 7px;
+  padding: 2px;
+  flex-shrink: 0;
+}
+.tab-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 0.65rem;
+  font-family: 'DM Mono', monospace;
+  color: var(--muted);
+  padding: 4px 9px;
+  border-radius: 5px;
+  transition: all 0.18s;
+  letter-spacing: 0.03em;
+}
+.tab-btn.active {
+  background: var(--surface2);
+  color: var(--accent);
+  font-weight: 500;
+  box-shadow: var(--shadow-sm);
+}
+.input-panel { display: none; }
+.input-panel.active { display: flex; flex: 1; }
+
+.quick-input-wrap { flex: 1; }
+.quick-input-wrap input[type="text"] {
+  width: 100%;
+  background: #111;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  font-size: 1rem;
+  font-weight: 500;
+  padding: 7px 11px;
+  outline: none;
+  letter-spacing: 0.1em;
+  transition: border-color 0.18s;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.quick-input-wrap input[type="text"]:focus { border-color: var(--accent); }
+
+.cal-label {
+  flex: 1;
+  background: #111;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--sub);
+  padding: 7px 11px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  position: relative;
+  transition: border-color 0.18s;
+}
+.cal-label:hover, .cal-label:focus-within { border-color: var(--accent); }
+.cal-label span { flex: 1; }
+.cal-label input[type="datetime-local"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+.parsed-line {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.64rem;
+  color: var(--accent);
+  min-height: 16px;
+  margin-top: 7px;
+  letter-spacing: 0.04em;
+}
+
+/* ── 搜尋 ── */
+.search-wrap {
+  position: relative;
+}
+.search-wrap input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--text);
+  font-family: 'Noto Sans TC', sans-serif;
+  font-size: 0.82rem;
+  padding: 9px 12px 9px 34px;
+  outline: none;
+  transition: border-color 0.18s;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.search-wrap input:focus { border-color: var(--accent); }
+.search-wrap input::placeholder { color: var(--muted); }
+.search-icon {
+  position: absolute;
+  left: 11px; top: 50%;
+  transform: translateY(-50%);
+  width: 13px; height: 13px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.dropdown-list {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  overflow: hidden;
+  display: none;
+  max-height: 180px;
+  overflow-y: auto;
+  box-shadow: var(--shadow);
+  margin-top: 4px;
+  z-index: 20;
+  position: relative;
+}
+.dropdown-list.show { display: block; }
+.dropdown-item {
+  padding: 9px 12px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: background 0.1s;
+}
+.dropdown-item:last-child { border-bottom: none; }
+.dropdown-item:hover { background: var(--surface2); }
+.d-region { font-size: 0.62rem; color: var(--muted); margin-left: 5px; }
+.d-offset { font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--sub); }
+
+/* ── 右欄：時區卡片 ── */
+.section-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin: 14px 0 8px 2px;
+}
+
+/* 右欄卡片用 2 欄 grid */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+}
+
+.card-wrapper {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  animation: fadeUp 0.2s ease;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.card-wrapper.dragging { opacity: 0.4; z-index: 50; }
+.card-wrapper.drag-over { outline: 2px solid var(--accent); border-radius: 10px; opacity: 0.8; }
+
+.card-delete-bg {
+  position: absolute;
+  inset: 0;
+  background: var(--delete-bg);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 16px;
+  border-radius: 10px;
+}
+.card-delete-bg span {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem;
+  color: rgba(255,255,255,0.85);
+  letter-spacing: 0.06em;
+}
+
+.card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 14px 14px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  will-change: transform;
+  touch-action: pan-y;
+  transition: box-shadow 0.18s;
+  overflow: hidden;
+  min-height: 90px;
+}
+.card.preview-on { border-color: rgba(201,145,58,0.4); }
+
+/* 左側時差色條 */
+.card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 4px;
+  background: var(--border);
+  border-radius: 10px 0 0 10px;
+}
+.card.ahead::before  { background: #e07070; }
+.card.behind::before { background: #6aabdf; }
+.card.same::before   { background: var(--accent); }
+
+.card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.card-city {
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.3;
+}
+.card-tz {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.diff-tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.56rem;
+  letter-spacing: 0.04em;
+  padding: 2px 5px;
+  border-radius: 3px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.diff-tag.ahead  { color: #e07070; background: rgba(192,57,43,0.18); }
+.diff-tag.behind { color: #6aabdf; background: rgba(41,128,185,0.18); }
+.diff-tag.same   { color: var(--accent); background: rgba(74,158,114,0.15); }
+
+.card-time {
+  font-family: 'DM Mono', monospace;
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: #d4f0e0;
+  letter-spacing: 0.03em;
+}
+.card-date {
+  font-size: 0.62rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.preview-tag {
+  display: inline-block;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.55rem;
+  color: var(--preview-accent);
+  border: 1px solid rgba(201,145,58,0.5);
+  border-radius: 3px;
+  padding: 1px 4px;
+  margin-left: 5px;
+  letter-spacing: 0.04em;
+  vertical-align: middle;
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.8rem;
+  padding: 40px 0;
+  border: 1px dashed #333;
+  border-radius: 10px;
+  line-height: 2;
+}
+
+/* ── Modal ── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: #2a2a2a;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px 20px;
+  width: 380px;
+  max-width: 90vw;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: fadeUp 0.2s ease;
+}
+.modal-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1rem;
+  color: var(--text);
+  font-weight: 400;
+}
+.modal-sub {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+  margin-top: -4px;
+}
+.modal-search {
+  width: 100%;
+  background: #111;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--text);
+  font-family: 'Noto Sans TC', sans-serif;
+  font-size: 0.84rem;
+  padding: 9px 12px;
+  outline: none;
+  transition: border-color 0.18s;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.modal-search:focus { border-color: var(--accent); }
+.modal-search::placeholder { color: var(--muted); }
+.modal-list {
+  flex: 1;
+  overflow-y: auto;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+}
+.modal-item {
+  padding: 10px 12px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: background 0.1s;
+}
+.modal-item:last-child { border-bottom: none; }
+.modal-item:hover { background: var(--surface2); }
+.modal-item.selected { background: rgba(74,158,114,0.15); color: var(--accent); }
+.modal-item .m-offset { font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--sub); }
+.modal-cancel {
+  width: 100%;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 9px;
+  font-size: 0.82rem;
+  font-family: 'Noto Sans TC', sans-serif;
+  color: var(--sub);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.modal-cancel:hover { background: var(--surface2); }
+
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <!-- ── 左欄 ── -->
+  <aside class="left-col">
+    <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px;">
+      <span class="app-title">World Clock</span>
+      <span class="app-sub">時區換算</span>
+    </div>
+
+    <!-- Home Card -->
+    <div class="home-card" onclick="openModal()" id="homeCard">
+      <div class="home-label">HOME</div>
+      <div class="home-city-row">
+        <span class="home-city" id="homeCity">台北</span>
+        <span class="edit-hint">變更</span>
+      </div>
+      <div class="home-tz" id="homeTZ">Asia/Taipei</div>
+      <div class="home-time" id="homeTime">--:--</div>
+      <div class="home-date" id="homeDate"></div>
+    </div>
+
+    <!-- 輸入 -->
+    <div class="col-label">預覽時間</div>
+    <div class="input-box">
+      <div class="input-row">
+        <div class="tab-group">
+          <button class="tab-btn active" onclick="switchTab('quick')">快速</button>
+          <button class="tab-btn" onclick="switchTab('calendar')">日期</button>
+        </div>
+        <div class="input-panel active" id="panel-quick">
+          <div class="quick-input-wrap">
+            <input type="text" id="quickInput" maxlength="12" autocomplete="off" inputmode="numeric" oninput="onQuickInput()">
+          </div>
+        </div>
+        <div class="input-panel" id="panel-calendar">
+          <label class="cal-label">
+            <span id="calDisplay">選擇日期時間</span>
+            <input type="datetime-local" id="twCalInput" onchange="applyCalendarTime()">
+          </label>
+        </div>
+      </div>
+      <div class="parsed-line" id="parsedLine"></div>
+    </div>
+
+    <!-- 搜尋 -->
+    <div class="col-label">新增時區</div>
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="8.5" cy="8.5" r="5.5"/><line x1="13" y1="13" x2="17" y2="17"/>
+      </svg>
+      <input type="text" id="searchInput" placeholder="搜尋城市或時區…"
+        oninput="searchTZ()" onkeydown="handleSearchKey(event)">
+    </div>
+    <div class="dropdown-list" id="dropdownList"></div>
+  </aside>
+
+  <!-- ── 右欄 header ── -->
+  <div class="right-header">
+    <div class="section-label" style="margin:0">已加入的時區</div>
+  </div>
+
+  <!-- ── 右欄卡片 ── -->
+  <div class="right-col">
+    <div class="cards" id="cardContainer"></div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalIfBg(event)">
+  <div class="modal">
+    <div class="modal-title">選擇預設時區</div>
+    <div class="modal-sub">點選後即更新主時區</div>
+    <input class="modal-search" type="text" id="modalSearch" placeholder="搜尋…" oninput="filterModal()">
+    <div class="modal-list" id="modalList"></div>
+    <button class="modal-cancel" onclick="closeModal()">取消</button>
+  </div>
+</div>
+
+<script>
+
+// ── 資料庫 ──
+const TZ_DB = [
+  { city: '台北', label: 'Asia/Taipei', region: '亞洲' },
+  { city: 'Tokyo 東京', label: 'Asia/Tokyo', region: '亞洲' },
+  { city: 'Seoul 首爾', label: 'Asia/Seoul', region: '亞洲' },
+  { city: 'Shanghai 上海', label: 'Asia/Shanghai', region: '亞洲' },
+  { city: 'Hong Kong 香港', label: 'Asia/Hong_Kong', region: '亞洲' },
+  { city: 'Singapore 新加坡', label: 'Asia/Singapore', region: '亞洲' },
+  { city: 'Bangkok 曼谷', label: 'Asia/Bangkok', region: '亞洲' },
+  { city: 'Jakarta 雅加達', label: 'Asia/Jakarta', region: '亞洲' },
+  { city: 'Kolkata 加爾各答', label: 'Asia/Kolkata', region: '亞洲' },
+  { city: 'Dubai 杜拜', label: 'Asia/Dubai', region: '中東' },
+  { city: 'Riyadh 利雅德', label: 'Asia/Riyadh', region: '中東' },
+  { city: 'Istanbul 伊斯坦堡', label: 'Europe/Istanbul', region: '歐洲' },
+  { city: 'Moscow 莫斯科', label: 'Europe/Moscow', region: '歐洲' },
+  { city: 'Helsinki 赫爾辛基', label: 'Europe/Helsinki', region: '歐洲' },
+  { city: 'Paris 巴黎', label: 'Europe/Paris', region: '歐洲' },
+  { city: 'Berlin 柏林', label: 'Europe/Berlin', region: '歐洲' },
+  { city: 'London 倫敦', label: 'Europe/London', region: '歐洲' },
+  { city: 'Lisbon 里斯本', label: 'Europe/Lisbon', region: '歐洲' },
+  { city: 'São Paulo 聖保羅', label: 'America/Sao_Paulo', region: '南美' },
+  { city: 'Buenos Aires 布宜諾斯艾利斯', label: 'America/Argentina/Buenos_Aires', region: '南美' },
+  { city: 'New York 紐約', label: 'America/New_York', region: '北美' },
+  { city: 'Chicago 芝加哥', label: 'America/Chicago', region: '北美' },
+  { city: 'Denver 丹佛', label: 'America/Denver', region: '北美' },
+  { city: 'Los Angeles 洛杉磯', label: 'America/Los_Angeles', region: '北美' },
+  { city: 'Vancouver 溫哥華', label: 'America/Vancouver', region: '北美' },
+  { city: 'Toronto 多倫多', label: 'America/Toronto', region: '北美' },
+  { city: 'Mexico City 墨西哥城', label: 'America/Mexico_City', region: '北美' },
+  { city: 'Honolulu 檀香山', label: 'Pacific/Honolulu', region: '太平洋' },
+  { city: 'Auckland 奧克蘭', label: 'Pacific/Auckland', region: '大洋洲' },
+  { city: 'Sydney 雪梨', label: 'Australia/Sydney', region: '大洋洲' },
+  { city: 'Melbourne 墨爾本', label: 'Australia/Melbourne', region: '大洋洲' },
+  { city: 'Perth 珀斯', label: 'Australia/Perth', region: '大洋洲' },
+  { city: 'Cairo 開羅', label: 'Africa/Cairo', region: '非洲' },
+  { city: 'Nairobi 奈洛比', label: 'Africa/Nairobi', region: '非洲' },
+  { city: 'Lagos 拉哥斯', label: 'Africa/Lagos', region: '非洲' },
+  { city: 'UTC', label: 'UTC', region: '通用' },
+];
+
+// ── 狀態 ──
+let homeZone = localStorage.getItem('homeZone') || 'Asia/Taipei';
+let myZones  = JSON.parse(localStorage.getItem('myZones') || '["Asia/Tokyo","America/New_York","Europe/London"]');
+let previewDate = null;
+let activeTab = 'quick';
+
+function save() {
+  localStorage.setItem('homeZone', homeZone);
+  localStorage.setItem('myZones', JSON.stringify(myZones));
+}
+
+// ── 工具函式 ──
+function tzCity(tz) {
+  const info = TZ_DB.find(t => t.label === tz);
+  return info ? info.city : tz;
+}
+function getOffset(tz, date) {
+  try {
+    const parts = new Intl.DateTimeFormat('en', { timeZone: tz, timeZoneName: 'shortOffset' }).formatToParts(date || new Date());
+    return (parts.find(p => p.type === 'timeZoneName') || {}).value || '';
+  } catch { return ''; }
+}
+function fmtTime(tz, date) {
+  try {
+    return (date || new Date()).toLocaleTimeString('zh-TW', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false });
+  } catch { return '--:--'; }
+}
+function fmtDate(tz, date) {
+  try {
+    return (date || new Date()).toLocaleDateString('zh-TW', { timeZone: tz, month: 'long', day: 'numeric', weekday: 'short' });
+  } catch { return ''; }
+}
+// 輸入時間 (home timezone 的本地時間) → UTC
+// localDate 是「用戶輸入的數字當成 home 時區的當地時間」
+// 需要把它轉成 UTC：UTC = local - homeOffset
+function homeToUTC(localDate) {
+  try {
+    // 用一個接近的 UTC 時間來探測 home 時區的偏移量
+    // 先假設 localDate.getTime() 就是 UTC，去查那個時刻 home 是幾點偏移
+    const fmt = new Intl.DateTimeFormat('en', { timeZone: homeZone, timeZoneName: 'longOffset' });
+    const offStr = fmt.formatToParts(localDate).find(p => p.type === 'timeZoneName')?.value || 'GMT+0';
+    const m = offStr.match(/GMT([+-])(\d+)(?::(\d+))?/);
+    if (m) {
+      const offMin = (m[1] === '+' ? 1 : -1) * (+m[2] * 60 + (+m[3] || 0));
+      // localDate 的毫秒數是「瀏覽器本地時間」，先轉成純數值（無時區意義）
+      // 取出年月日時分當成 home 時區的本地時間，再減去 home offset 得 UTC
+      const y = localDate.getFullYear(), mo = localDate.getMonth(), d = localDate.getDate();
+      const h = localDate.getHours(), mn = localDate.getMinutes();
+      // 建立一個「這些數字在 UTC 的時刻」
+      const utcMs = Date.UTC(y, mo, d, h, mn);
+      // 減去 home offset → 真正的 UTC
+      return new Date(utcMs - offMin * 60000);
+    }
+  } catch {}
+  // fallback
+  const y = localDate.getFullYear(), mo = localDate.getMonth(), d = localDate.getDate();
+  const h = localDate.getHours(), mn = localDate.getMinutes();
+  return new Date(Date.UTC(y, mo, d, h, mn) - 480 * 60000);
+}
+
+// ── 渲染 home card（永遠顯示當前時間，不受預覽影響）──
+function renderHome() {
+  const date = new Date();
+  const info = TZ_DB.find(t => t.label === homeZone);
+  document.getElementById('homeCity').textContent = info ? info.city : homeZone;
+  document.getElementById('homeTZ').textContent = homeZone + ' · ' + getOffset(homeZone, date);
+  document.getElementById('homeTime').textContent = fmtTime(homeZone, date);
+  document.getElementById('homeDate').textContent = fmtDate(homeZone, date);
+}
+
+// ── 計算時區偏移（分鐘）──
+function getTZOffsetMin(tz, date) {
+  try {
+    const fmt = new Intl.DateTimeFormat('en', { timeZone: tz, timeZoneName: 'longOffset' });
+    const offStr = fmt.formatToParts(date).find(p => p.type === 'timeZoneName')?.value || 'GMT+0';
+    const m = offStr.match(/GMT([+-])(\d+)(?::(\d+))?/);
+    if (m) return (m[1] === '+' ? 1 : -1) * (+m[2] * 60 + (+m[3] || 0));
+  } catch {}
+  return 0;
+}
+function diffLabel(diffMin) {
+  if (diffMin === 0) return { cls: 'same', text: '同區' };
+  const abs = Math.abs(diffMin);
+  const h = Math.floor(abs / 60), m = abs % 60;
+  const txt = (diffMin > 0 ? '+' : '-') + (h > 0 ? h + 'h' : '') + (m > 0 ? m + 'm' : '');
+  return diffMin > 0 ? { cls: 'ahead', text: txt } : { cls: 'behind', text: txt };
+}
+
+// ── 建立卡片 DOM（只在結構變動時呼叫）──
+function buildCards() {
+  renderHome();
+  const container = document.getElementById('cardContainer');
+  const date = previewDate || new Date();
+
+  if (myZones.length === 0) {
+    container.innerHTML = '<div class="empty-state">搜尋城市以新增時區</div>';
+    return;
+  }
+
+  const homeOffMin = getTZOffsetMin(homeZone, date);
+
+  container.innerHTML = myZones.map((tz, i) => {
+    const city = tzCity(tz);
+    const tzOffMin = getTZOffsetMin(tz, date);
+    const diff = diffLabel(tzOffMin - homeOffMin);
+    const previewTag = previewDate ? '<span class="preview-tag">預覽</span>' : '';
+    return `
+      <div class="card-wrapper" data-index="${i}" data-tz="${tz}">
+        <div class="card-delete-bg"><span>刪除</span></div>
+        <div class="card ${diff.cls} ${previewDate ? 'preview-on' : ''}">
+          <div class="card-top">
+            <div>
+              <div class="card-city">${city}${previewTag}</div>
+              <div class="card-tz">${tz} · ${getOffset(tz, date)}</div>
+            </div>
+            <span class="diff-tag ${diff.cls}">${diff.text}</span>
+          </div>
+          <div>
+            <div class="card-time" data-role="time">${fmtTime(tz, date)}</div>
+            <div class="card-date" data-role="date">${fmtDate(tz, date)}</div>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  bindSwipe();
+}
+
+// ── 只更新時間文字（不重建 DOM，避免閃爍）──
+function tickCards() {
+  if (previewDate) return;
+  renderHome();
+  const date = new Date();
+  document.querySelectorAll('.card-wrapper[data-tz]').forEach(wrapper => {
+    const tz = wrapper.dataset.tz;
+    const t = wrapper.querySelector('[data-role="time"]');
+    const d = wrapper.querySelector('[data-role="date"]');
+    if (t) t.textContent = fmtTime(tz, date);
+    if (d) d.textContent = fmtDate(tz, date);
+  });
+}
+
+// ── renderCards：結構有變時重建 ──
+function renderCards() { buildCards(); }
+
+// ── 滑動刪除 + 長按拖拉排序 ──
+function bindSwipe() {
+  const wrappers = Array.from(document.querySelectorAll('.card-wrapper'));
+
+  wrappers.forEach(wrapper => {
+    const idx = +wrapper.dataset.index;
+    const card = wrapper.querySelector('.card');
+    let startX = 0, startY = 0, curX = 0, mode = null; // mode: null | 'swipe' | 'drag'
+    let longPressTimer = null;
+    let dragClone = null, dragOverEl = null;
+    const SWIPE_THRESH = 80;
+    const LONG_PRESS_MS = 420;
+
+    // ── 共用開始 ──
+    function onStart(e) {
+      startX = e.touches ? e.touches[0].clientX : e.clientX;
+      startY = e.touches ? e.touches[0].clientY : e.clientY;
+      curX = 0;
+      mode = null;
+
+      longPressTimer = setTimeout(() => {
+        mode = 'drag';
+        card.style.transition = 'none';
+        wrapper.classList.add('dragging');
+        // 震動回饋（mobile）
+        if (navigator.vibrate) navigator.vibrate(30);
+      }, LONG_PRESS_MS);
+    }
+
+    function onMove(e) {
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
+      const dx = cx - startX;
+      const dy = cy - startY;
+
+      // 確定模式
+      if (mode === null) {
+        if (Math.abs(dy) > 8) {
+          // 明顯垂直移動 → 取消長按，不做任何事
+          clearTimeout(longPressTimer);
+          mode = 'none';
+          return;
+        }
+        if (Math.abs(dx) > 8) {
+          clearTimeout(longPressTimer);
+          mode = dx < 0 ? 'swipe' : 'none';
+        }
+      }
+
+      if (mode === 'swipe') {
+        if (dx > 0) return;
+        curX = dx;
+        card.style.transform = `translateX(${curX}px)`;
+      }
+
+      if (mode === 'drag') {
+        // 找出目前懸停在哪個 wrapper 上
+        const els = document.elementsFromPoint(cx, cy);
+        const over = els.find(el => el.classList.contains('card-wrapper') && el !== wrapper);
+        if (dragOverEl && dragOverEl !== over) dragOverEl.classList.remove('drag-over');
+        dragOverEl = over || null;
+        if (dragOverEl) dragOverEl.classList.add('drag-over');
+      }
+    }
+
+    function onEnd(e) {
+      clearTimeout(longPressTimer);
+
+      if (mode === 'swipe') {
+        card.style.transition = 'transform 0.22s ease';
+        if (curX < -SWIPE_THRESH) {
+          card.style.transform = 'translateX(-110%)';
+          setTimeout(() => { myZones.splice(idx, 1); save(); renderCards(); }, 220);
+        } else {
+          card.style.transform = 'translateX(0)';
+        }
+      }
+
+      if (mode === 'drag') {
+        wrapper.classList.remove('dragging');
+        if (dragOverEl) {
+          dragOverEl.classList.remove('drag-over');
+          const toIdx = +dragOverEl.dataset.index;
+          if (toIdx !== idx) {
+            const item = myZones.splice(idx, 1)[0];
+            myZones.splice(toIdx, 0, item);
+            save();
+            renderCards();
+          }
+        }
+        dragOverEl = null;
+      }
+
+      mode = null;
+    }
+
+    wrapper.addEventListener('touchstart', onStart, { passive: true });
+    wrapper.addEventListener('touchmove', onMove, { passive: true });
+    wrapper.addEventListener('touchend', onEnd);
+    wrapper.addEventListener('mousedown', onStart);
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onEnd);
+  });
+}
+
+// ── Tab 切換 ──
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.tab-btn').forEach((b, i) => {
+    b.classList.toggle('active', (tab === 'quick' && i === 0) || (tab === 'calendar' && i === 1));
+  });
+  document.querySelectorAll('.input-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+}
+
+// ── 快速輸入解析 ──
+function parseQuick(raw) {
+  const s = raw.trim().replace(/\s+/g, ' ');
+  const now = new Date();
+  const y = now.getFullYear();
+  let m;
+
+  // 14:30
+  m = s.match(/^(\d{1,2}):(\d{2})$/);
+  if (m && +m[1]<=23 && +m[2]<=59) return new Date(y, now.getMonth(), now.getDate(), +m[1], +m[2]);
+
+  // 1400 / 930 (3~4 digits, valid time)
+  m = s.match(/^(\d{3,4})$/);
+  if (m) { const t=s.padStart(4,'0'), h=+t.slice(0,2), mn=+t.slice(2); if(h<=23&&mn<=59) return new Date(y,now.getMonth(),now.getDate(),h,mn); }
+
+  // 8 digits: mmddHHMM → date + time
+  m = s.match(/^(\d{8})$/);
+  if (m) { const mo=+s.slice(0,2)-1,d=+s.slice(2,4),h=+s.slice(4,6),mn=+s.slice(6,8); if(mo>=0&&mo<=11&&d>=1&&d<=31&&h<=23&&mn<=59) return new Date(y,mo,d,h,mn); }
+
+  // 0210 1400 or 0210 14:30 (date + space + time)
+  m = s.match(/^(\d{4})\s+(\d{3,4})$/);
+  if (m) { const mo=+m[1].slice(0,2)-1,d=+m[1].slice(2),t=m[2].padStart(4,'0'),h=+t.slice(0,2),mn=+t.slice(2); if(mo>=0&&mo<=11&&d>=1&&h<=23&&mn<=59) return new Date(y,mo,d,h,mn); }
+  m = s.match(/^(\d{4})\s+(\d{1,2}):(\d{2})$/);
+  if (m) { const mo=+m[1].slice(0,2)-1,d=+m[1].slice(2),h=+m[2],mn=+m[3]; if(mo>=0&&mo<=11&&d>=1&&h<=23&&mn<=59) return new Date(y,mo,d,h,mn); }
+
+  // 2/10 1400 (slash format)
+  m = s.match(/^(\d{1,2})[\/\-](\d{1,2})\s+(\d{3,4})$/);
+  if (m) { const mo=+m[1]-1,d=+m[2],t=m[3].padStart(4,'0'),h=+t.slice(0,2),mn=+t.slice(2); if(h<=23&&mn<=59) return new Date(y,mo,d,h,mn); }
+
+  return null;
+}
+
+function onQuickInput() {
+  const val = document.getElementById('quickInput').value;
+  const pl = document.getElementById('parsedLine');
+  if (!val.trim()) {
+    pl.textContent = '';
+    previewDate = null;
+    renderCards();
+    return;
+  }
+  const d = parseQuick(val);
+  if (d && !isNaN(d)) {
+    const weekday = d.toLocaleDateString('zh-TW',{weekday:'short'});
+    const dateStr = d.toLocaleDateString('zh-TW',{month:'numeric',day:'numeric'});
+    const timeStr = d.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false});
+    pl.textContent = dateStr + ' ' + weekday + '  ' + timeStr + '  (' + tzCity(homeZone) + ')';
+    previewDate = homeToUTC(d);
+    renderCards();
+  } else {
+    pl.textContent = '';
+  }
+}
+
+function applyCalendarTime() {
+  const val = document.getElementById('twCalInput').value;
+  const disp = document.getElementById('calDisplay');
+  if (!val) { previewDate = null; disp.textContent = '選擇日期時間'; renderCards(); return; }
+  previewDate = homeToUTC(new Date(val));
+  disp.textContent = val.replace('T', '  ');
+  renderCards();
+}
+
+// ── 搜尋 ──
+function searchTZ() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const list = document.getElementById('dropdownList');
+  if (!q) { list.classList.remove('show'); return; }
+  const results = TZ_DB.filter(t =>
+    t.label !== homeZone &&
+    !myZones.includes(t.label) &&
+    (t.city.toLowerCase().includes(q) || t.label.toLowerCase().includes(q) || t.region.includes(q))
+  ).slice(0, 8);
+  list.innerHTML = results.length === 0
+    ? '<div class="dropdown-item" style="color:var(--muted)">找不到符合的時區</div>'
+    : results.map(t => `
+        <div class="dropdown-item" onclick="addZone('${t.label}')">
+          <span>${t.city}<span class="d-region">${t.region}</span></span>
+          <span class="d-offset">${getOffset(t.label)}</span>
+        </div>`).join('');
+  list.classList.add('show');
+}
+function handleSearchKey(e) {
+  if (e.key === 'Escape') document.getElementById('dropdownList').classList.remove('show');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.search-wrap') && !e.target.closest('.dropdown-list'))
+    document.getElementById('dropdownList').classList.remove('show');
+});
+function addZone(tz) {
+  if (!myZones.includes(tz) && tz !== homeZone) { myZones.push(tz); save(); renderCards(); }
+  document.getElementById('searchInput').value = '';
+  document.getElementById('dropdownList').classList.remove('show');
+}
+
+// ── Modal：選預設時區 ──
+let modalFiltered = [...TZ_DB];
+
+function openModal() {
+  document.getElementById('modalSearch').value = '';
+  filterModal();
+  document.getElementById('modalOverlay').classList.add('show');
+  setTimeout(() => document.getElementById('modalSearch').focus(), 100);
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('show');
+}
+function closeModalIfBg(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+function filterModal() {
+  const q = document.getElementById('modalSearch').value.trim().toLowerCase();
+  const results = q
+    ? TZ_DB.filter(t => t.city.toLowerCase().includes(q) || t.label.toLowerCase().includes(q) || t.region.includes(q))
+    : TZ_DB;
+  document.getElementById('modalList').innerHTML = results.map(t => `
+    <div class="modal-item ${t.label === homeZone ? 'selected' : ''}" onclick="setHome('${t.label}')">
+      <span>${t.city} <span class="d-region">${t.region}</span></span>
+      <span class="m-offset">${getOffset(t.label)}</span>
+    </div>`).join('');
+}
+function setHome(tz) {
+  // 若 tz 在 myZones 裡，移除；把舊的 homeZone 不自動加入
+  myZones = myZones.filter(z => z !== tz);
+  homeZone = tz;
+  save();
+  renderCards();
+  // 重設輸入區標示
+  document.getElementById('parsedLine').textContent = '';
+  closeModal();
+}
+
+// ── 即時 tick ──
+setInterval(tickCards, 15000);
+renderCards();
+
+</script>
+</body>
+</html>
