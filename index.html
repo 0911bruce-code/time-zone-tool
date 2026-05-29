@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
@@ -27,9 +28,7 @@
   --shadow: 0 2px 12px rgba(0,0,0,0.4);
 }
 
-html, body {
-  height: 100%;
-}
+html, body { height: 100%; }
 
 body {
   font-family: 'Noto Sans TC', sans-serif;
@@ -40,80 +39,80 @@ body {
   -webkit-user-select: none;
 }
 
-/* ── 橫式主佈局 ── */
+/* ════════════════════════════
+   DESKTOP: 左右兩欄
+════════════════════════════ */
 .layout {
   display: grid;
-  grid-template-columns: 320px 1fr;
+  grid-template-columns: 300px 1fr;
   grid-template-rows: auto 1fr;
   min-height: 100vh;
   max-width: 1100px;
   margin: 0 auto;
-  gap: 0;
 }
 
-/* 左欄 */
 .left-col {
   grid-row: 1 / 3;
-  padding: 28px 20px 28px 24px;
+  padding: 24px 18px 24px 22px;
   border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   position: sticky;
   top: 0;
   height: 100vh;
   overflow-y: auto;
 }
 
-/* 右欄 header */
 .right-header {
-  padding: 28px 24px 0 24px;
+  padding: 22px 22px 14px;
+  border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 16px;
 }
 
-/* 右欄內容 */
 .right-col {
-  padding: 16px 24px 32px;
+  padding: 14px 22px 32px;
   overflow-y: auto;
 }
 
-/* ── Header ── */
+/* ── App 標題 ── */
 .app-title {
   font-family: 'DM Serif Display', serif;
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   font-weight: 400;
   color: var(--text);
 }
 .app-sub {
   font-family: 'DM Mono', monospace;
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   color: var(--muted);
   letter-spacing: 0.08em;
+}
+.title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
 }
 
 /* ── Home Card ── */
 .home-card {
   background: var(--home-bg);
   border-radius: 14px;
-  padding: 18px 18px 16px;
+  padding: 16px 16px 14px;
   cursor: pointer;
-  transition: opacity 0.15s;
-  position: relative;
-  overflow: hidden;
   border: 1px solid rgba(74,158,114,0.2);
+  transition: opacity 0.15s;
+  flex-shrink: 0;
 }
 .home-card:active { opacity: 0.85; }
 .home-label {
   font-family: 'DM Mono', monospace;
-  font-size: 0.58rem;
+  font-size: 0.56rem;
   letter-spacing: 0.14em;
   color: var(--home-sub);
   text-transform: uppercase;
-  margin-bottom: 6px;
+  margin-bottom: 5px;
 }
 .home-city-row {
   display: flex;
@@ -122,43 +121,42 @@ body {
   margin-bottom: 2px;
 }
 .home-city {
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   font-weight: 500;
   color: var(--home-text);
 }
 .edit-hint {
   font-family: 'DM Mono', monospace;
-  font-size: 0.56rem;
+  font-size: 0.54rem;
   color: var(--home-sub);
   border: 1px solid rgba(106,170,136,0.4);
-  padding: 2px 6px;
+  padding: 1px 5px;
   border-radius: 4px;
-  letter-spacing: 0.04em;
 }
 .home-tz {
   font-family: 'DM Mono', monospace;
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   color: var(--home-sub);
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 .home-time {
   font-family: 'DM Mono', monospace;
-  font-size: 2.6rem;
+  font-size: 2.4rem;
   font-weight: 500;
   color: var(--home-time);
   letter-spacing: 0.04em;
   line-height: 1;
 }
 .home-date {
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   color: var(--home-sub);
-  margin-top: 6px;
+  margin-top: 5px;
 }
 
-/* ── 分隔線標題 ── */
+/* ── 欄位標籤 ── */
 .col-label {
   font-family: 'DM Mono', monospace;
-  font-size: 0.58rem;
+  font-size: 0.56rem;
   color: var(--muted);
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -169,7 +167,7 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 12px 14px;
+  padding: 11px 13px;
 }
 .input-row {
   display: flex;
@@ -179,7 +177,7 @@ body {
 .tab-group {
   display: flex;
   background: #111;
-  border-radius: 7px;
+  border-radius: 6px;
   padding: 2px;
   flex-shrink: 0;
 }
@@ -187,10 +185,10 @@ body {
   background: none;
   border: none;
   cursor: pointer;
-  font-size: 0.65rem;
+  font-size: 0.63rem;
   font-family: 'DM Mono', monospace;
   color: var(--muted);
-  padding: 4px 9px;
+  padding: 4px 8px;
   border-radius: 5px;
   transition: all 0.18s;
   letter-spacing: 0.03em;
@@ -199,7 +197,6 @@ body {
   background: var(--surface2);
   color: var(--accent);
   font-weight: 500;
-  box-shadow: var(--shadow-sm);
 }
 .input-panel { display: none; }
 .input-panel.active { display: flex; flex: 1; }
@@ -214,7 +211,7 @@ body {
   font-family: 'DM Mono', monospace;
   font-size: 1rem;
   font-weight: 500;
-  padding: 7px 11px;
+  padding: 6px 10px;
   outline: none;
   letter-spacing: 0.1em;
   transition: border-color 0.18s;
@@ -229,9 +226,9 @@ body {
   border: 1px solid var(--border);
   border-radius: 7px;
   font-family: 'DM Mono', monospace;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   color: var(--sub);
-  padding: 7px 11px;
+  padding: 6px 10px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -252,17 +249,15 @@ body {
 }
 .parsed-line {
   font-family: 'DM Mono', monospace;
-  font-size: 0.64rem;
+  font-size: 0.62rem;
   color: var(--accent);
-  min-height: 16px;
-  margin-top: 7px;
+  min-height: 15px;
+  margin-top: 6px;
   letter-spacing: 0.04em;
 }
 
 /* ── 搜尋 ── */
-.search-wrap {
-  position: relative;
-}
+.search-wrap { position: relative; }
 .search-wrap input {
   width: 100%;
   background: var(--surface);
@@ -271,7 +266,7 @@ body {
   color: var(--text);
   font-family: 'Noto Sans TC', sans-serif;
   font-size: 0.82rem;
-  padding: 9px 12px 9px 34px;
+  padding: 8px 12px 8px 32px;
   outline: none;
   transition: border-color 0.18s;
   user-select: text;
@@ -281,13 +276,12 @@ body {
 .search-wrap input::placeholder { color: var(--muted); }
 .search-icon {
   position: absolute;
-  left: 11px; top: 50%;
+  left: 10px; top: 50%;
   transform: translateY(-50%);
   width: 13px; height: 13px;
   color: var(--muted);
   pointer-events: none;
 }
-
 .dropdown-list {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -317,21 +311,21 @@ body {
 .d-region { font-size: 0.62rem; color: var(--muted); margin-left: 5px; }
 .d-offset { font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--sub); }
 
-/* ── 右欄：時區卡片 ── */
+/* ── section label ── */
 .section-label {
   font-family: 'DM Mono', monospace;
-  font-size: 0.6rem;
+  font-size: 0.58rem;
   color: var(--muted);
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  margin: 14px 0 8px 2px;
 }
 
-/* 右欄卡片用 2 欄 grid */
+/* ── 卡片：桌面 grid ── */
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
   gap: 8px;
+  margin-top: 14px;
 }
 
 .card-wrapper {
@@ -345,7 +339,7 @@ body {
   to   { opacity: 1; transform: translateY(0); }
 }
 .card-wrapper.dragging { opacity: 0.4; z-index: 50; }
-.card-wrapper.drag-over { outline: 2px solid var(--accent); border-radius: 10px; opacity: 0.8; }
+.card-wrapper.drag-over { outline: 2px solid var(--accent); opacity: 0.8; }
 
 .card-delete-bg {
   position: absolute;
@@ -359,7 +353,7 @@ body {
 }
 .card-delete-bg span {
   font-family: 'DM Mono', monospace;
-  font-size: 0.65rem;
+  font-size: 0.62rem;
   color: rgba(255,255,255,0.85);
   letter-spacing: 0.06em;
 }
@@ -368,7 +362,7 @@ body {
   background: var(--surface2);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 14px 14px 14px 18px;
+  padding: 13px 13px 13px 17px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -377,13 +371,11 @@ body {
   position: relative;
   will-change: transform;
   touch-action: pan-y;
-  transition: box-shadow 0.18s;
   overflow: hidden;
-  min-height: 90px;
+  min-height: 88px;
 }
 .card.preview-on { border-color: rgba(201,145,58,0.4); }
 
-/* 左側時差色條 */
 .card::before {
   content: '';
   position: absolute;
@@ -400,7 +392,7 @@ body {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
 }
 .card-city {
   font-size: 0.84rem;
@@ -410,14 +402,13 @@ body {
 }
 .card-tz {
   font-family: 'DM Mono', monospace;
-  font-size: 0.6rem;
+  font-size: 0.58rem;
   color: var(--muted);
-  margin-top: 3px;
+  margin-top: 2px;
 }
 .diff-tag {
   font-family: 'DM Mono', monospace;
-  font-size: 0.56rem;
-  letter-spacing: 0.04em;
+  font-size: 0.54rem;
   padding: 2px 5px;
   border-radius: 3px;
   white-space: nowrap;
@@ -429,26 +420,25 @@ body {
 
 .card-time {
   font-family: 'DM Mono', monospace;
-  font-size: 1.5rem;
+  font-size: 1.45rem;
   font-weight: 500;
   color: #d4f0e0;
   letter-spacing: 0.03em;
 }
 .card-date {
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   color: var(--muted);
   margin-top: 2px;
 }
 .preview-tag {
   display: inline-block;
   font-family: 'DM Mono', monospace;
-  font-size: 0.55rem;
+  font-size: 0.52rem;
   color: var(--preview-accent);
   border: 1px solid rgba(201,145,58,0.5);
   border-radius: 3px;
   padding: 1px 4px;
-  margin-left: 5px;
-  letter-spacing: 0.04em;
+  margin-left: 4px;
   vertical-align: middle;
 }
 
@@ -472,15 +462,16 @@ body {
   z-index: 100;
   align-items: center;
   justify-content: center;
+  padding: 20px;
 }
 .modal-overlay.show { display: flex; }
 .modal {
   background: #2a2a2a;
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 24px 20px;
-  width: 380px;
-  max-width: 90vw;
+  padding: 22px 18px;
+  width: 360px;
+  max-width: 100%;
   max-height: 80vh;
   display: flex;
   flex-direction: column;
@@ -495,9 +486,8 @@ body {
 }
 .modal-sub {
   font-family: 'DM Mono', monospace;
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   color: var(--muted);
-  letter-spacing: 0.05em;
   margin-top: -4px;
 }
 .modal-search {
@@ -553,31 +543,118 @@ body {
 ::-webkit-scrollbar { width: 3px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ════════════════════════════
+   MOBILE RWD (≤ 640px)
+════════════════════════════ */
+@media (max-width: 640px) {
+  .layout {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* 左欄變頂部區塊，不 sticky */
+  .left-col {
+    position: static;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding: 18px 16px 14px;
+    gap: 10px;
+    overflow: visible;
+  }
+
+  /* 右欄 header 隱藏（手機版 section label 放在 cards 上方） */
+  .right-header { display: none; }
+
+  .right-col {
+    padding: 0 16px 32px;
+  }
+
+  /* Home card：橫向排列，時間在右 */
+  .home-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-radius: 14px;
+  }
+  .home-card-left { flex: 1; }
+  .home-tz { margin-bottom: 0; }
+  .home-card-right { text-align: right; flex-shrink: 0; }
+  .home-time { font-size: 2rem; }
+  .home-date { margin-top: 3px; }
+
+  /* 搜尋區移到 cards 上方 */
+  .mobile-search-section {
+    display: block;
+    padding: 12px 0 0;
+  }
+
+  /* 卡片：手機版單欄列表 */
+  .cards {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  /* 手機卡片：橫向（城市在左，時間在右）*/
+  .card {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    min-height: auto;
+    padding: 12px 14px 12px 18px;
+    gap: 8px;
+  }
+  .card-top { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .card-bottom { text-align: right; flex-shrink: 0; }
+  .card-time { font-size: 1.3rem; }
+  .diff-tag { margin-top: 3px; display: inline-block; }
+
+  /* Modal 從底部彈出（手機習慣）*/
+  .modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .modal {
+    width: 100%;
+    border-radius: 16px 16px 0 0;
+    padding: 20px 16px 32px;
+    max-height: 75vh;
+  }
+}
 </style>
 </head>
 <body>
 
 <div class="layout">
-  <!-- ── 左欄 ── -->
+  <!-- ── 左欄 / 手機頂部 ── -->
   <aside class="left-col">
-    <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px;">
+    <div class="title-row">
       <span class="app-title">World Clock</span>
       <span class="app-sub">時區換算</span>
     </div>
 
     <!-- Home Card -->
     <div class="home-card" onclick="openModal()" id="homeCard">
-      <div class="home-label">HOME</div>
-      <div class="home-city-row">
-        <span class="home-city" id="homeCity">台北</span>
-        <span class="edit-hint">變更</span>
+      <div class="home-card-left">
+        <div class="home-label">HOME</div>
+        <div class="home-city-row">
+          <span class="home-city" id="homeCity">台北</span>
+          <span class="edit-hint">變更</span>
+        </div>
+        <div class="home-tz" id="homeTZ">Asia/Taipei</div>
       </div>
-      <div class="home-tz" id="homeTZ">Asia/Taipei</div>
-      <div class="home-time" id="homeTime">--:--</div>
-      <div class="home-date" id="homeDate"></div>
+      <div class="home-card-right">
+        <div class="home-time" id="homeTime">--:--</div>
+        <div class="home-date" id="homeDate"></div>
+      </div>
     </div>
 
-    <!-- 輸入 -->
+    <!-- 預覽輸入 -->
     <div class="col-label">預覽時間</div>
     <div class="input-box">
       <div class="input-row">
@@ -600,25 +677,38 @@ body {
       <div class="parsed-line" id="parsedLine"></div>
     </div>
 
-    <!-- 搜尋 -->
-    <div class="col-label">新增時區</div>
-    <div class="search-wrap">
+    <!-- 搜尋（桌面版在左欄） -->
+    <div class="col-label desktop-only">新增時區</div>
+    <div class="search-wrap desktop-only">
       <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
         <circle cx="8.5" cy="8.5" r="5.5"/><line x1="13" y1="13" x2="17" y2="17"/>
       </svg>
       <input type="text" id="searchInput" placeholder="搜尋城市或時區…"
         oninput="searchTZ()" onkeydown="handleSearchKey(event)">
     </div>
-    <div class="dropdown-list" id="dropdownList"></div>
+    <div class="dropdown-list desktop-only" id="dropdownList"></div>
   </aside>
 
-  <!-- ── 右欄 header ── -->
+  <!-- ── 右欄 header（桌面）── -->
   <div class="right-header">
-    <div class="section-label" style="margin:0">已加入的時區</div>
+    <div class="section-label">已加入的時區</div>
   </div>
 
-  <!-- ── 右欄卡片 ── -->
+  <!-- ── 右欄內容 ── -->
   <div class="right-col">
+    <!-- 搜尋（手機版在這裡）-->
+    <div class="mobile-search-section" style="display:none">
+      <div class="col-label" style="margin-bottom:8px">新增時區</div>
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="8.5" cy="8.5" r="5.5"/><line x1="13" y1="13" x2="17" y2="17"/>
+        </svg>
+        <input type="text" id="searchInputMobile" placeholder="搜尋城市或時區…"
+          oninput="searchTZMobile()" onkeydown="handleSearchKeyMobile(event)">
+      </div>
+      <div class="dropdown-list" id="dropdownListMobile"></div>
+      <div class="section-label" style="margin-top:14px">已加入的時區</div>
+    </div>
     <div class="cards" id="cardContainer"></div>
   </div>
 </div>
@@ -635,6 +725,7 @@ body {
 </div>
 
 <script>
+
 
 // ── 資料庫 ──
 const TZ_DB = [
@@ -793,7 +884,7 @@ function buildCards() {
             </div>
             <span class="diff-tag ${diff.cls}">${diff.text}</span>
           </div>
-          <div>
+          <div class="card-bottom">
             <div class="card-time" data-role="time">${fmtTime(tz, date)}</div>
             <div class="card-date" data-role="date">${fmtDate(tz, date)}</div>
           </div>
@@ -1072,6 +1163,52 @@ function setHome(tz) {
 setInterval(tickCards, 15000);
 renderCards();
 
+
+
+// ── RWD：偵測手機，顯示/隱藏搜尋區 ──
+function applyRWD() {
+  const isMobile = window.innerWidth <= 640;
+  document.querySelectorAll('.desktop-only').forEach(el => {
+    el.style.display = isMobile ? 'none' : '';
+  });
+  const mobileSearch = document.querySelector('.mobile-search-section');
+  if (mobileSearch) mobileSearch.style.display = isMobile ? 'block' : 'none';
+}
+
+// 手機搜尋（複用同一份 TZ_DB 和 addZone）
+function searchTZMobile() {
+  const q = document.getElementById('searchInputMobile').value.trim().toLowerCase();
+  const list = document.getElementById('dropdownListMobile');
+  if (!q) { list.classList.remove('show'); return; }
+  const results = TZ_DB.filter(t =>
+    t.label !== homeZone &&
+    !myZones.includes(t.label) &&
+    (t.city.toLowerCase().includes(q) || t.label.toLowerCase().includes(q) || t.region.includes(q))
+  ).slice(0, 8);
+  list.innerHTML = results.length === 0
+    ? '<div class="dropdown-item" style="color:var(--muted)">找不到符合的時區</div>'
+    : results.map(t => `
+        <div class="dropdown-item" onclick="addZoneMobile('${t.label}')">
+          <span>${t.city}<span class="d-region">${t.region}</span></span>
+          <span class="d-offset">${getOffset(t.label)}</span>
+        </div>`).join('');
+  list.classList.add('show');
+}
+function handleSearchKeyMobile(e) {
+  if (e.key === 'Escape') document.getElementById('dropdownListMobile').classList.remove('show');
+}
+function addZoneMobile(tz) {
+  if (!myZones.includes(tz) && tz !== homeZone) { myZones.push(tz); save(); renderCards(); }
+  document.getElementById('searchInputMobile').value = '';
+  document.getElementById('dropdownListMobile').classList.remove('show');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.mobile-search-section'))
+    document.getElementById('dropdownListMobile')?.classList.remove('show');
+});
+
+window.addEventListener('resize', applyRWD);
+applyRWD();
 </script>
 </body>
 </html>
